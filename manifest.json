@@ -1,0 +1,24 @@
+{
+  "name": "Su Takipçim",
+  "short_name": "Su Takipçim",
+  "description": "Günlük su içme takipçisi ve hatırlatıcısı",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f4c8a",
+  "theme_color": "#0f4c8a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

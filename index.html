@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#0f4c8a"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Su Takipçim"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <title>Su Takipçim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue: #0f4c8a;
+      --blue-mid: #1a6fc4;
+      --blue-light: #e8f2fc;
+      --blue-glow: rgba(26,111,196,0.18);
+      --text: #0d1b2a;
+      --text-secondary: #5a7a9a;
+      --surface: #ffffff;
+      --surface2: #f4f8fd;
+      --border: rgba(15,76,138,0.12);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: var(--surface2); font-family: 'DM Sans', sans-serif; color: var(--text); }
+
+    .app { max-width: 420px; margin: 0 auto; min-height: 100vh; padding: 0 0 32px; }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(145deg, #0f4c8a 0%, #1a6fc4 60%, #2d8fe8 100%);
+      padding: 52px 22px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+    .header::after {
+      content: '';
+      position: absolute; bottom: -30px; left: -30px;
+      width: 130px; height: 130px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .app-name { font-size: 20px; font-weight: 600; color: #fff; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
+    .app-name svg { opacity: 0.9; }
+    .date-label { font-size: 13px; color: rgba(255,255,255,0.65); font-weight: 400; }
+
+    .progress-section { margin-top: 4px; }
+    .progress-numbers { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    .progress-current { font-size: 28px; font-weight: 600; color: #fff; letter-spacing: -0.5px; font-family: 'DM Mono', monospace; }
+    .progress-goal { font-size: 13px; color: rgba(255,255,255,0.6); }
+    .progress-track {
+      height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: #fff; border-radius: 4px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .progress-pct { font-size: 12px; color: rgba(255,255,255,0.65); text-align: right; margin-top: 6px; font-family: 'DM Mono', monospace; }
+
+    .drink-btn {
+      width: calc(100% - 44px); margin: -18px 22px 0;
+      background: #fff;
+      border: none; border-radius: var(--radius);
+      padding: 15px 20px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 15px; font-weight: 600; color: var(--blue);
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer; position: relative; z-index: 2;
+      box-shadow: 0 4px 24px rgba(15,76,138,0.18);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .drink-btn:active { transform: scale(0.97); box-shadow: 0 2px 12px rgba(15,76,138,0.12); }
+    .drink-btn svg { color: var(--blue-mid); }
+
+    /* SECTIONS */
+    .sections { padding: 28px 16px 0; display: flex; flex-direction: column; gap: 14px; }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(15,76,138,0.06);
+    }
+    .card-header {
+      padding: 14px 16px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--text-secondary);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .card-body { padding: 14px 16px; }
+
+    /* GOAL SLIDER */
+    .goal-row { display: flex; align-items: center; gap: 12px; }
+    .goal-row input[type=range] {
+      flex: 1; -webkit-appearance: none; height: 5px;
+      background: linear-gradient(to right, var(--blue-mid) 0%, var(--blue-mid) var(--fill), #dde8f5 var(--fill), #dde8f5 100%);
+      border-radius: 3px; outline: none;
+    }
+    .goal-row input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px;
+      background: var(--blue); border-radius: 50%;
+      border: 3px solid #fff; box-shadow: 0 2px 8px rgba(15,76,138,0.3);
+      cursor: pointer;
+    }
+    .goal-val { font-size: 14px; font-weight: 600; color: var(--blue); font-family: 'DM Mono', monospace; min-width: 60px; text-align: right; }
+
+    /* REMINDERS */
+    .reminder-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      transition: opacity 0.2s;
+    }
+    .reminder-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .reminder-item:first-child { padding-top: 0; }
+    .reminder-item.past { opacity: 0.38; }
+    .reminder-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: #cde; transition: background 0.2s;
+    }
+    .reminder-item.active .reminder-dot { background: var(--blue-mid); box-shadow: 0 0 0 3px var(--blue-glow); }
+    .reminder-time { font-size: 15px; font-weight: 500; font-family: 'DM Mono', monospace; min-width: 48px; }
+    .reminder-label { font-size: 13px; color: var(--text-secondary); flex: 1; }
+    .toggle-wrap { display: flex; align-items: center; gap: 8px; }
+    .toggle {
+      width: 38px; height: 22px; border-radius: 11px; background: #d0dce9;
+      position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0;
+    }
+    .toggle.on { background: var(--blue-mid); }
+    .toggle::after {
+      content: ''; position: absolute; width: 16px; height: 16px;
+      background: #fff; border-radius: 50%; top: 3px; left: 3px;
+      transition: left 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+    .toggle.on::after { left: 19px; }
+    .del-btn {
+      background: none; border: none; cursor: pointer; padding: 4px;
+      color: #b0bec5; border-radius: 6px; line-height: 1;
+      font-size: 16px; display: flex; align-items: center;
+    }
+    .del-btn:active { color: #e53935; background: #fdecea; }
+
+    .add-row { display: flex; gap: 8px; padding: 12px 16px 0; }
+    .add-row input[type=time] {
+      flex: 1; font-family: 'DM Mono', monospace; font-size: 14px;
+      padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); background: var(--surface2); color: var(--text);
+      outline: none;
+    }
+    .add-row input[type=time]:focus { border-color: var(--blue-mid); }
+    .add-row button {
+      background: var(--blue-light); border: 1.5px solid rgba(26,111,196,0.2);
+      color: var(--blue); border-radius: var(--radius-sm);
+      padding: 10px 16px; font-size: 14px; font-weight: 600;
+      font-family: 'DM Sans', sans-serif; cursor: pointer;
+    }
+    .add-row button:active { background: #d0e6f8; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--blue); color: #fff;
+      padding: 12px 20px; border-radius: 30px;
+      font-size: 14px; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(15,76,138,0.3);
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+      white-space: nowrap; z-index: 100;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .empty-reminders {
+      padding: 16px 0; text-align: center; color: var(--text-secondary);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="app-name">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" fill="none"/><path d="M12 2 C 8 7, 4 10, 4 14 a8 8 0 0 0 16 0 C 20 10, 16 7, 12 2z" fill="rgba(255,255,255,0.9)"/></svg>
+        Su Takipçim
+      </div>
+      <div class="date-label" id="dateLabel"></div>
+    </div>
+    <div class="progress-section">
+      <div class="progress-numbers">
+        <span class="progress-current"><span id="drunkMl">0</span> ml</span>
+        <span class="progress-goal">/ <span id="goalMlLabel">2000</span> ml</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+  </div>
+
+  <button class="drink-btn" onclick="drinkWater()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Su İçtim &nbsp;(+250 ml)
+  </button>
+
+  <div class="sections">
+    <!-- GOAL -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+          Günlük Hedef
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="goal-row">
+          <input type="range" id="goalSlider" min="1000" max="4000" step="250" value="2000" oninput="updateGoal(this.value)" style="--fill:50%"/>
+          <span class="goal-val" id="goalVal">2000 ml</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- REMINDERS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Hatırlatıcılar
+        </div>
+        <button onclick="showAddRow()" style="background:var(--blue-light);border:none;color:var(--blue);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;">+ Ekle</button>
+      </div>
+      <div class="card-body" style="padding-bottom:8px">
+        <div id="remindersList"></div>
+      </div>
+      <div class="add-row" id="addRow" style="display:none;padding-bottom:14px">
+        <input type="time" id="newTime" value="10:00"/>
+        <button onclick="addReminder()">Ekle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2 C 8 7, 4 10, 4 14 a8 8 0 0 0 16 0 C 20 10, 16 7, 12 2z"/></svg>
+  <span id="toastMsg">Su içme zamanı!</span>
+</div>
+
+<script>
+// ── State ──
+let state = {
+  drunkMl: 0,
+  goalMl: 2000,
+  reminders: [],
+  lastDate: ''
+};
+
+const DEFAULT_REMINDERS = [
+  {id:1,time:'08:00',label:'Sabah uyanışı',on:true},
+  {id:2,time:'10:30',label:'Ara içecek',on:true},
+  {id:3,time:'13:00',label:'Öğle molası',on:true},
+  {id:4,time:'15:30',label:'İkindi molası',on:true},
+  {id:5,time:'18:00',label:'Akşam serinliği',on:true},
+  {id:6,time:'21:00',label:'Gece öncesi',on:false},
+];
+
+// ── Persist ──
+function save() {
+  localStorage.setItem('su_state', JSON.stringify(state));
+}
+function load() {
+  try {
+    const raw = localStorage.getItem('su_state');
+    if (raw) {
+      const saved = JSON.parse(raw);
+      const today = todayStr();
+      state.goalMl = saved.goalMl || 2000;
+      state.reminders = saved.reminders?.length ? saved.reminders : DEFAULT_REMINDERS.map(r=>({...r}));
+      state.drunkMl = saved.lastDate === today ? (saved.drunkMl || 0) : 0;
+      state.lastDate = today;
+    } else {
+      state.reminders = DEFAULT_REMINDERS.map(r=>({...r}));
+      state.lastDate = todayStr();
+    }
+  } catch { state.reminders = DEFAULT_REMINDERS.map(r=>({...r})); }
+}
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+// ── UI ──
+function renderHeader() {
+  const pct = Math.min(100, Math.round((state.drunkMl / state.goalMl) * 100));
+  document.getElementById('drunkMl').textContent = state.drunkMl;
+  document.getElementById('goalMlLabel').textContent = state.goalMl;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+function renderGoal() {
+  const slider = document.getElementById('goalSlider');
+  slider.value = state.goalMl;
+  const fill = ((state.goalMl - 1000) / (4000 - 1000) * 100).toFixed(1) + '%';
+  slider.style.setProperty('--fill', fill);
+  document.getElementById('goalVal').textContent = state.goalMl + ' ml';
+}
+
+function renderReminders() {
+  const now = new Date();
+  const nowStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const list = document.getElementById('remindersList');
+  if (!state.reminders.length) {
+    list.innerHTML = '<div class="empty-reminders">Henüz hatırlatıcı yok</div>';
+    return;
+  }
+  list.innerHTML = state.reminders.map((r, i) => {
+    const past = r.time < nowStr;
+    const active = r.on && !past;
+    return `<div class="reminder-item ${active?'active':''} ${past?'past':''}">
+      <div class="reminder-dot"></div>
+      <span class="reminder-time">${r.time}</span>
+      <span class="reminder-label">${r.label}</span>
+      <div class="toggle-wrap">
+        <div class="toggle ${r.on?'on':''}" onclick="toggleReminder(${i})"></div>
+        <button class="del-btn" onclick="deleteReminder(${i})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setDate() {
+  const d = new Date();
+  const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  document.getElementById('dateLabel').textContent = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+// ── Actions ──
+function drinkWater() {
+  state.drunkMl = Math.min(state.drunkMl + 250, state.goalMl + 2000);
+  state.lastDate = todayStr();
+  save(); renderHeader();
+  showToast('💧 +250 ml eklendi!');
+}
+
+function updateGoal(val) {
+  state.goalMl = parseInt(val);
+  const fill = ((state.goalMl - 1000) / (4000 - 1000) * 100).toFixed(1) + '%';
+  document.getElementById('goalSlider').style.setProperty('--fill', fill);
+  document.getElementById('goalVal').textContent = val + ' ml';
+  document.getElementById('goalMlLabel').textContent = val;
+  save(); renderHeader();
+}
+
+function toggleReminder(i) {
+  state.reminders[i].on = !state.reminders[i].on;
+  save(); renderReminders();
+  scheduleAll();
+}
+
+function deleteReminder(i) {
+  state.reminders.splice(i, 1);
+  save(); renderReminders();
+}
+
+function showAddRow() {
+  const row = document.getElementById('addRow');
+  row.style.display = row.style.display === 'none' ? 'flex' : 'none';
+}
+
+function addReminder() {
+  const t = document.getElementById('newTime').value;
+  if (!t) return;
+  const labels = ['Su zamanı','Ara içecek','Kahve molası','Hatırlatma','Serinleme'];
+  const newId = Date.now();
+  state.reminders.push({id:newId, time:t, label:labels[Math.floor(Math.random()*labels.length)], on:true});
+  state.reminders.sort((a,b) => a.time.localeCompare(b.time));
+  save(); renderReminders();
+  document.getElementById('addRow').style.display = 'none';
+  scheduleAll();
+}
+
+// ── Notifications ──
+async function requestNotifPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    await Notification.requestPermission();
+  }
+}
+
+function scheduleAll() {
+  if (!('serviceWorker' in navigator)) return;
+  const now = new Date();
+  const nowStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  state.reminders.filter(r => r.on && r.time > nowStr).forEach(r => {
+    const [h, m] = r.time.split(':').map(Number);
+    const target = new Date();
+    target.setHours(h, m, 0, 0);
+    const diff = target - now;
+    if (diff > 0 && diff < 86400000) {
+      setTimeout(() => {
+        if (Notification.permission === 'granted') {
+          new Notification('💧 Su İçme Zamanı!', {
+            body: r.label + ' — bir bardak su iç',
+            icon: 'icon-192.png',
+            badge: 'icon-192.png',
+            tag: 'su-' + r.id,
+          });
+        }
+        renderReminders();
+      }, diff);
+    }
+  });
+}
+
+// ── Toast ──
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  document.getElementById('toastMsg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── Init ──
+load();
+setDate();
+renderHeader();
+renderGoal();
+renderReminders();
+requestNotifPermission();
+scheduleAll();
+setInterval(() => { renderReminders(); scheduleAll(); }, 60000);
+
+// Register SW
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
